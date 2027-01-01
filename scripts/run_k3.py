@@ -22,7 +22,7 @@ def run(program, args, output, **options):
     for flag in ('FUSE', 'NATIVE32', 'PAIR_FILE', 'MASK_FILE', 'RANK', 'SLAB', 'ROW_BFS', 'ROW_PREFETCH', 'ENCODING', 'LABEL'):
         env.pop(flag, None)
     env.update(options)
-    cmd = [BIN / 'ai_exec', BIN / program, *args]
+    cmd = [BIN / 'k3_worker', BIN / program, *args]
     print(' '.join(map(str, cmd)), flush=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     temp = output.with_suffix('.partial')

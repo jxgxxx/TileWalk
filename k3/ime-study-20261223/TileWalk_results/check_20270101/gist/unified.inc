@@ -62,7 +62,7 @@ for(unsigned workers=1;workers<=max_workers;workers*=2){
         const int cpu=8+w;
         int fd=open("/proc/set_ai_thread",O_WRONLY|O_CLOEXEC);
         const auto tid=std::to_string(syscall(SYS_gettid));
-        require(fd>=0 && write(fd,tid.data(),tid.size())==ssize_t(tid.size()),"AI registration");
+        require(fd>=0 && write(fd,tid.data(),tid.size())==ssize_t(tid.size()),"K3 worker registration failed");
         close(fd);
         cpu_set_t mask;
         CPU_ZERO(&mask);

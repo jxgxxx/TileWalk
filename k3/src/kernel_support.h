@@ -18,14 +18,15 @@ extern "C" void knowhere_ime_int8_ip_1x32_k(const int8_t*,const int8_t*,size_t,i
 extern "C" void knowhere_ime_int8_ip_4x32_k(const int8_t*,const int8_t*,size_t,int32_t*);
 inline void require(bool b,const char* msg){if(!b)throw std::runtime_error(msg);}
 inline void pin(int cpu=8){
- const char* permit = std::getenv("TILEWALK_AI_PERMIT");
+ const char* permit = std::getenv("TILEWALK_K3_PERMIT");
+ if (!permit) permit = std::getenv("TILEWALK_AI_PERMIT");
  if (!permit) permit = "/opt/tilewalk/provenance/AI_THREAD_AUTHORIZED";
  require(access(permit,F_OK)==0,
-   "AI thread registration has not been authorized");
+   "K3 worker registration requires an operator-provided permission marker");
  int fd=open("/proc/set_ai_thread",O_WRONLY|O_CLOEXEC);
- require(fd>=0,"AI thread interface is not writable; check run.sh authorization");
+ require(fd>=0,"K3 worker registration requires write access to the kernel interface");
  auto tid=std::to_string(syscall(SYS_gettid));auto written=write(fd,tid.data(),tid.size());close(fd);
- require(written==ssize_t(tid.size()),"AI thread registration failed");
+ require(written==ssize_t(tid.size()),"K3 worker registration failed");
  cpu_set_t s; CPU_ZERO(&s); CPU_SET(cpu,&s);
  require(sched_setaffinity(0,sizeof(s),&s)==0,"affinity failed");
  require(knowhere_ime_read_vlenb()==128,"expected A100 vlenb=128");}

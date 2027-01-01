@@ -21,7 +21,9 @@ g++ -c "${ime[@]}" "$online/compact_ime.S" -o build/compact_ime.o
 g++ -c "${ime[@]}" k3/src/ime-original/ime_int8_ip_kernel.S -o build/ime_kernel.o
 g++ -c "${ime[@]}" "$study/native.S" -o build/native.o
 g++ -c "${ime[@]}" "$final/gist/native.S" -o build/gist.o
-g++ -O3 -std=c++20 "${rvv[@]}" k3/src/ai_exec.cpp build/ime_kernel.o -o build/ai_exec
+g++ -O3 -std=c++20 "${rvv[@]}" k3/src/k3_worker.cpp build/ime_kernel.o -o build/k3_worker
+# Archived experiment drivers use the original launcher name.
+ln -sfnT k3_worker build/ai_exec
 g++ "${flags[@]}" -DNDEBUG -fPIC "${rvv[@]}" -c "$faiss/faiss/impl/hnsw/MinimaxHeap.cpp" -o build/MinimaxHeap.novec.o
 for family in generalization external unified; do
     g++ "${flags[@]}" -DNDEBUG -c "$study/$family/traversal.cpp" -o build/traversal.o
@@ -59,4 +61,4 @@ legacy() {
 legacy online serving-20261214/serving_benchmark.cpp
 legacy metadata metadata-pair-20261215/serving_decision.cpp
 legacy large supplement-20261216/serving_decision.cpp
-sha256sum build/{online,metadata,large,strong,policy,graphs,boundary,unified,sq8,ai_exec,bench,probe,standard,encode,prepare,multi,gist,diag} "$lib"
+sha256sum build/{online,metadata,large,strong,policy,graphs,boundary,unified,sq8,k3_worker,bench,probe,standard,encode,prepare,multi,gist,diag} "$lib"

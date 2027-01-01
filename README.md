@@ -4,7 +4,7 @@
 
 TileWalk studies how to store neighbor vectors for hierarchical navigable small world (HNSW) search. It can store one row per neighbor even when the matrix kernel operates on groups of rows. A fixed storage budget then admits additional neighborhoods. The experiments separate three effects: changing the spacing of the same lists, changing which lists are stored, and changing the instructions that consume those lists.
 
-[Paper-to-artifact map](docs/PAPER.md) · [K3 setup and commands](docs/K3.md) · [Versioned data release](https://github.com/jxgxxx/TileWalk/releases/tag/pvldb-v20-20270101) · [File hashes](SHA256SUMS)
+[Paper-to-artifact map](docs/PAPER.md) · [K3 setup and commands](docs/K3.md) · [Source release](https://github.com/jxgxxx/TileWalk/releases/tag/pvldb-v20-20270101-r1) · [Data bundles](https://github.com/jxgxxx/TileWalk/releases/tag/pvldb-v20-20270101) · [File hashes](SHA256SUMS)
 
 ## Start with the recorded data
 
@@ -44,7 +44,7 @@ Follow [K3.md](docs/K3.md) for the compiler, patched Faiss baseline, public data
 
 ## Release contents
 
-The tag `pvldb-v20-20270101` pins the code and compact measurements. Run `python scripts/fetch.py all` for all nine data bundles (1.50 GB download, 3.39 GB extracted, decimal units). The downloader checks each archive against `SHA256SUMS` before extracting it. Manual downloads can be placed in `cache/` and verified with the same command. It replaces previously extracted files of the same name. Fresh timings go to `work/`.
+The source tag `pvldb-v20-20270101-r1` pins the code and compact measurements. The downloader uses the nine archives published under `pvldb-v20-20270101` and the hashes included with this source version. Run `python scripts/fetch.py all` for all nine data bundles (1.50 GB download, 3.39 GB extracted, decimal units). The downloader checks each archive against `SHA256SUMS` before extracting it. Manual downloads can be placed in `cache/` and verified with the same command. It replaces previously extracted files of the same name. Fresh timings go to `work/`.
 
 | Bundle | Contents |
 |---|---|
@@ -60,4 +60,4 @@ The upstream datasets remain available from their respective providers. Instruct
 
 ## Dependencies and attribution
 
-See [Faiss](k3/LICENSE.faiss), [hnswlib](k3/LICENSE.hnswlib), [Knowhere](k3/src/ime-original/LICENSE.knowhere), [llama.cpp](k3/LICENSE.llama.cpp) and the [font notices](figures/fonts). The code retains upstream attributions. Third-party dataset terms apply at the source. The release tag identifies the submitted experimental snapshot. Use the issue tracker for reproduction questions and include the dataset, command, compiler version and failing check.
+See [Faiss](k3/LICENSE.faiss), [hnswlib](k3/LICENSE.hnswlib), [Knowhere](k3/src/ime-original/LICENSE.knowhere), [llama.cpp](k3/LICENSE.llama.cpp) and the [font notices](figures/fonts). The code retains upstream attributions. Third-party dataset terms apply at the source. The source and data tags above identify the experimental snapshot. Use the issue tracker for reproduction questions and include the dataset, command, compiler version and failing check.
