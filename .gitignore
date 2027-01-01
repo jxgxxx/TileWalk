@@ -1,0 +1,10 @@
+/work/
+/build/
+/cache/
+/records/
+/graphs/
+/inputs/
+/recomputed/
+__pycache__/
+*.pyc
+.venv/

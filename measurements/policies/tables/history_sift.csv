@@ -1,0 +1,5 @@
+graph,budget,block_id,variant,seed,fetches,matrix_rows,mean_us,file
+sift-16,4,5760,same,17,609.03125,835.1666666666666,504.708765625,/opt/tilewalk/ime-study-20261223/unified/raw/sift-5632-4-same-17.csv
+sift-16,4,5760,same,29,609.03125,835.1666666666666,506.4326171875,/opt/tilewalk/ime-study-20261223/unified/raw/sift-5632-4-same-29.csv
+sift-16,4,5760,exact,17,536.6510416666666,942.9583333333334,486.699328125,/opt/tilewalk/ime-study-20261223/unified/raw/sift-5632-4-exact-17.csv
+sift-16,4,5760,exact,29,536.6510416666666,942.9583333333334,488.0245234375,/opt/tilewalk/ime-study-20261223/unified/raw/sift-5632-4-exact-29.csv

@@ -1,0 +1,207 @@
+diff --git a/faiss/impl/scalar_quantizer/sq-rvv.cpp b/faiss/impl/scalar_quantizer/sq-rvv.cpp
+index 2b86e5c7..4d0ef818 100644
+--- a/faiss/impl/scalar_quantizer/sq-rvv.cpp
++++ b/faiss/impl/scalar_quantizer/sq-rvv.cpp
+@@ -328,6 +328,75 @@ float turboq_masked_sum<SIMDLevel::RISCV_RVV>(
+     return result;
+ }
+ 
++
++/*************************************************************************
++ * QT_8bit_uniform + IP. Preserve the asymmetric SQ distance: only database
++ * vectors are quantized; queries remain FP32. RVV handles arbitrary d by
++ * setting VL for every chunk, including the tail.
++ ************************************************************************/
++template <>
++struct DCTemplate<
++        QuantizerTemplate<
++                Codec8bit<SIMDLevel::RISCV_RVV>,
++                QuantizerTemplateScaling::UNIFORM,
++                SIMDLevel::RISCV_RVV>,
++        SimilarityIP<SIMDLevel::RISCV_RVV>,
++        SIMDLevel::RISCV_RVV> : SQDistanceComputer {
++    using Sim = SimilarityIP<SIMDLevel::RISCV_RVV>;
++
++    const size_t d;
++    const float vmin, vdiff;
++
++    DCTemplate(size_t d_in, const std::vector<float>& trained)
++            : d(d_in), vmin(trained[0]), vdiff(trained[1]) {}
++
++    vfloat32m4_t reconstruct(const uint8_t* code, size_t vl) const {
++        auto bytes = __riscv_vle8_v_u8m1(code, vl);
++        auto words = __riscv_vzext_vf2_u16m2(bytes, vl);
++        auto ints = __riscv_vzext_vf2_u32m4(words, vl);
++        auto values = __riscv_vfcvt_f_xu_v_f32m4(ints, vl);
++        values = __riscv_vfadd_vf_f32m4(values, 0.5f, vl);
++        values = __riscv_vfdiv_vf_f32m4(values, 255.0f, vl);
++        values = __riscv_vfmul_vf_f32m4(values, vdiff, vl);
++        return __riscv_vfadd_vf_f32m4(values, vmin, vl);
++    }
++
++    template <bool CodeToCode>
++    float compute_distance(const uint8_t* code, const uint8_t* other) const {
++        float result = 0.0f;
++        for (size_t i = 0; i < d;) {
++            size_t vl = __riscv_vsetvl_e8m1(d - i);
++            auto x = reconstruct(code + i, vl);
++            vfloat32m4_t y;
++            if constexpr (CodeToCode) {
++                y = reconstruct(other + i, vl);
++            } else {
++                y = __riscv_vle32_v_f32m4(q + i, vl);
++            }
++            auto products = __riscv_vfmul_vv_f32m4(x, y, vl);
++            // Ordered reduction limits differences from the scalar reference.
++            auto initial = __riscv_vfmv_v_f_f32m1(result, 1);
++            auto sum = __riscv_vfredosum_vs_f32m4_f32m1(products, initial, vl);
++            result = __riscv_vfmv_f_s_f32m1_f32(sum);
++            i += vl;
++        }
++        return result;
++    }
++
++    void set_query(const float* x) final {
++        q = x;
++    }
++
++    float query_to_code(const uint8_t* code) const final {
++        return compute_distance<false>(code, nullptr);
++    }
++
++    float symmetric_dis(idx_t a, idx_t b) override {
++        return compute_distance<true>(
++                codes + a * code_size, codes + b * code_size);
++    }
++};
++
+ } // namespace scalar_quantizer
+ } // namespace faiss
+ 
+diff --git a/faiss/utils/simd_impl/distances_rvv.cpp b/faiss/utils/simd_impl/distances_rvv.cpp
+index 0eee6e19..ed47b037 100644
+--- a/faiss/utils/simd_impl/distances_rvv.cpp
++++ b/faiss/utils/simd_impl/distances_rvv.cpp
+@@ -38,7 +38,9 @@ static inline size_t rvv_argmin(const float* values, size_t n) {
+         i += vl;
+     }
+     float min_val = rvv_reduce(
+-            vmin, vlmax, __builtin_inff(), __riscv_vfredmin_vs_f32m8_f32m1);
++            vmin, vlmax, __builtin_inff(), [](auto value, auto init, size_t vl) {
++                return __riscv_vfredmin_vs_f32m8_f32m1(value, init, vl);
++            });
+     i = 0;
+     while (i < n) {
+         size_t vl = __riscv_vsetvl_e32m8(n - i);
+@@ -63,7 +65,9 @@ float fvec_norm_L2sqr<SIMDLevel::RISCV_RVV>(const float* x, size_t d) {
+         acc = __riscv_vfmacc_vv_f32m8_tu(acc, vx, vx, vl);
+         i += vl;
+     }
+-    return rvv_reduce(acc, vlmax, 0.0f, __riscv_vfredusum_vs_f32m8_f32m1);
++    return rvv_reduce(acc, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m8_f32m1(value, init, vl);
++            });
+ }
+ 
+ template <>
+@@ -82,7 +86,9 @@ float fvec_L2sqr<SIMDLevel::RISCV_RVV>(
+         acc = __riscv_vfmacc_vv_f32m8_tu(acc, vx, vx, vl);
+         i += vl;
+     }
+-    return rvv_reduce(acc, vlmax, 0.0f, __riscv_vfredusum_vs_f32m8_f32m1);
++    return rvv_reduce(acc, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m8_f32m1(value, init, vl);
++            });
+ }
+ 
+ template <>
+@@ -100,7 +106,9 @@ float fvec_inner_product<SIMDLevel::RISCV_RVV>(
+         acc = __riscv_vfmacc_vv_f32m8_tu(acc, vx, vy, vl);
+         i += vl;
+     }
+-    return rvv_reduce(acc, vlmax, 0.0f, __riscv_vfredusum_vs_f32m8_f32m1);
++    return rvv_reduce(acc, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m8_f32m1(value, init, vl);
++            });
+ }
+ 
+ template <>
+@@ -117,7 +125,9 @@ float fvec_L1<SIMDLevel::RISCV_RVV>(const float* x, const float* y, size_t d) {
+         acc = __riscv_vfadd_vv_f32m8_tu(acc, acc, vx, vl);
+         i += vl;
+     }
+-    return rvv_reduce(acc, vlmax, 0.0f, __riscv_vfredusum_vs_f32m8_f32m1);
++    return rvv_reduce(acc, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m8_f32m1(value, init, vl);
++            });
+ }
+ 
+ template <>
+@@ -137,7 +147,9 @@ float fvec_Linf<SIMDLevel::RISCV_RVV>(
+         vmax = __riscv_vfmax_vv_f32m8_tu(vmax, vmax, vx, vl);
+         i += vl;
+     }
+-    return rvv_reduce(vmax, vlmax, 0.0f, __riscv_vfredmax_vs_f32m8_f32m1);
++    return rvv_reduce(vmax, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredmax_vs_f32m8_f32m1(value, init, vl);
++            });
+ }
+ 
+ template <>
+@@ -171,10 +183,18 @@ void fvec_inner_product_batch_4<SIMDLevel::RISCV_RVV>(
+         vacc3 = __riscv_vfmacc_vv_f32m4_tu(vacc3, vx, vy, vl);
+         i += vl;
+     }
+-    dis0 = rvv_reduce(vacc0, vlmax, 0.0f, __riscv_vfredusum_vs_f32m4_f32m1);
+-    dis1 = rvv_reduce(vacc1, vlmax, 0.0f, __riscv_vfredusum_vs_f32m4_f32m1);
+-    dis2 = rvv_reduce(vacc2, vlmax, 0.0f, __riscv_vfredusum_vs_f32m4_f32m1);
+-    dis3 = rvv_reduce(vacc3, vlmax, 0.0f, __riscv_vfredusum_vs_f32m4_f32m1);
++    dis0 = rvv_reduce(vacc0, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m4_f32m1(value, init, vl);
++            });
++    dis1 = rvv_reduce(vacc1, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m4_f32m1(value, init, vl);
++            });
++    dis2 = rvv_reduce(vacc2, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m4_f32m1(value, init, vl);
++            });
++    dis3 = rvv_reduce(vacc3, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m4_f32m1(value, init, vl);
++            });
+ }
+ 
+ template <>
+@@ -212,10 +232,18 @@ void fvec_L2sqr_batch_4<SIMDLevel::RISCV_RVV>(
+         vacc3 = __riscv_vfmacc_vv_f32m4_tu(vacc3, vy, vy, vl);
+         i += vl;
+     }
+-    dis0 = rvv_reduce(vacc0, vlmax, 0.0f, __riscv_vfredusum_vs_f32m4_f32m1);
+-    dis1 = rvv_reduce(vacc1, vlmax, 0.0f, __riscv_vfredusum_vs_f32m4_f32m1);
+-    dis2 = rvv_reduce(vacc2, vlmax, 0.0f, __riscv_vfredusum_vs_f32m4_f32m1);
+-    dis3 = rvv_reduce(vacc3, vlmax, 0.0f, __riscv_vfredusum_vs_f32m4_f32m1);
++    dis0 = rvv_reduce(vacc0, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m4_f32m1(value, init, vl);
++            });
++    dis1 = rvv_reduce(vacc1, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m4_f32m1(value, init, vl);
++            });
++    dis2 = rvv_reduce(vacc2, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m4_f32m1(value, init, vl);
++            });
++    dis3 = rvv_reduce(vacc3, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m4_f32m1(value, init, vl);
++            });
+ }
+ 
+ template <>
+@@ -237,7 +265,9 @@ void fvec_L2sqr_ny_transposed<SIMDLevel::RISCV_RVV>(
+         i += vl;
+     }
+     float x_sqlen =
+-            rvv_reduce(acc, vlmax, 0.0f, __riscv_vfredusum_vs_f32m8_f32m1);
++            rvv_reduce(acc, vlmax, 0.0f, [](auto value, auto init, size_t vl) {
++                return __riscv_vfredusum_vs_f32m8_f32m1(value, init, vl);
++            });
+     i = 0;
+     while (i < ny) {
+         size_t vl = __riscv_vsetvl_e32m8(ny - i);

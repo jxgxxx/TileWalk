@@ -2,62 +2,62 @@
 
 **Dissecting Neighbor Vector Layouts in Matrix-Accelerated HNSW Search on RISC-V**
 
-This initial release contains measurements from a SpacemiT K3 processor and a Python script for recomputing the main comparisons. The measurements cover single-worker search over hierarchical navigable small world (HNSW) graphs on SIFT1M, Deep1M and Turing2M. The search implementation, graph construction tools and dataset setup are pending release.
+TileWalk studies how to store neighbor vectors for hierarchical navigable small world (HNSW) search. It can store one row per neighbor even when the matrix kernel operates on groups of rows. A fixed storage budget then admits additional neighborhoods. The experiments separate three effects: changing the spacing of the same lists, changing which lists are stored, and changing the instructions that consume those lists.
 
-## Recompute the results
+[Paper-to-artifact map](docs/PAPER.md) · [K3 setup and commands](docs/K3.md) · [Versioned data release](https://github.com/jxgxxx/TileWalk/releases/tag/pvldb-v20-20270101) · [File hashes](SHA256SUMS)
 
-Run the following from the repository root with Python 3.9 or newer. The script uses the standard library and reads the recorded measurements. Reanalysis works on a machine without RISC-V hardware.
+## Start with the recorded data
+
+Use Python 3.11 or newer from the repository root. The table scripts use the standard library. The cross-platform analysis works without a K3 or the original vector datasets.
 
 ```sh
-python scripts/summarize.py
+python scripts/reproduce.py
 ```
 
-The script checks batch times, recall and matched outputs, then regenerates four CSV files under `results/`. Each row in the input timing tables records the three batch durations in nanoseconds, the number of true top-ten neighbors returned across 384 queries, and a digest of the query IDs, answer hashes and hit counts. The reported 95th-percentile latency comes from separate per-query measurements.
+This writes five CSVs to `recomputed/`. In Table 2 the median paired throughput changes from Whole to Compact are **3.34%, 2.93% and 1.59%** on SIFT1M, Deep1M and Turing2M. The shares attributed to changing membership are **86.3%, 94.6% and 84.0%**. In Table 4 the five matched-target comparisons with Faiss give **19.8% to 38.4%**. This comparison changes encoding, layout and execution together. The same table includes the prefetched single-copy vector path, which wins on three of the five sets. Table 5 keeps the chosen widths on new queries. Two of five pairs meet both targets.
 
-| Question | Input | Recomputed result |
-|---|---|---|
-| How much of the time saving comes from storing additional neighborhoods? | [Layout runs](data/allocation.csv) | [Five query blocks](results/allocation.csv) |
-| How much does matrix execution add when all neighborhoods have local copies? | [Layout runs](data/allocation.csv) | [Two matched comparisons](results/full.csv) |
-| How does the system compare with single-precision Faiss HNSW at the same index size limit? | [Search-width sweeps](data/equal_cap.csv) | [Five query blocks](results/equal_cap.csv) |
-| How sensitive are the results to graph parameters, budgets and placement policies? | [Additional runs](data/supplement/runs.csv) | [128 paired comparisons](results/paired.csv) |
+### Regenerate the data figures
 
-## Reading the measurements
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r figures/requirements.txt
+python figures/src/draw.py
+```
 
-One worker ran on logical CPU 8. A timed search starts with an in-memory query and ends with ten results. It includes encoding, graph traversal, candidate checks, distance computation, queue operations and any final reranking. Loading, index construction and 32 warm-up requests precede timing. `ds` identifies the collection and `first` gives the first zero-based query ID. `ef` is the HNSW search width. Each block has 384 queries.
+The plotting environment used Python 3.12. The script writes eleven vector PDFs under `recomputed/figures/`. [Reference artwork](figures/reference) contains the fourteen figures in paper order, including the three explanatory diagrams. Figure 2 is redrawn with the same measurements and a simplified arrangement. Compare the data and axes, since PDF metadata, font rendering and manual typesetting vary.
 
-- Throughput in queries per second (QPS) is `384 * 1e9 / median(batch0_ns, batch1_ns, batch2_ns)`.
-- Recall@10 in percent is `100 * hits / (384 * 10)`.
-- For `p95_us`, take the median of three timings of each query, sort the 384 medians and take the 365th value in microseconds. The CSVs contain this process-level statistic. The script uses it to compute relative changes.
-- Throughput gain is `100 * (QPS_other / QPS_baseline - 1)`. Tail latency reduction is `100 * (1 - p95_other / p95_baseline)`. A positive value indicates an improvement in each case.
+### Audit the underlying K3 measurements
 
-### Space allocation and full replication
+```sh
+python scripts/fetch.py paper-runs
+python scripts/reproduce.py --records records
+python scripts/fetch.py controls placement training-traces replay-inputs
+python scripts/audit.py
+```
 
-`B` is the size of the graph, one copy of the encoded vectors, the fields for distance recovery and the data for reranking. At `budget=4`, the total index may occupy up to `4B`. All three layouts use the same matrix kernel. `round` (Whole) reserves complete eight-row blocks per neighborhood. `same` (Same) removes padding while keeping the same vertices. `exact` (Compact) packs one row per neighbor and uses the available space to store additional neighborhoods. Coverage is the fraction of eligible neighbors served by these local copies.
+The first audit checks 400 process outputs against their SHA-256 values, then reconstructs batch throughput, query p95 and recall. The deeper audit checks 965 distinct linked CSV hashes, rebuilds 18 placement arrays and recomputes Table 3 from visit masks. It also checks paired traces and the original width-selection protocol. Use `scripts/reproduce.py` for the final five-round Table 4.
 
-For each layout we take median QPS over processes and compute mean query time as `1e6 / QPS` in microseconds. Two processes per layout ran on each block starting at 5760 and one on each of the remaining blocks. The coverage share is `(Same - Compact) / (Whole - Compact)` using these times. For example, on SIFT1M starting at 5760, the three times are 506.45, 505.57 and 487.36 microseconds. The second step accounts for 95.4% of the 19.09 microseconds saved. Across all five blocks the share is 86.4% to 97.6%.
+### Run on hardware
 
-`budget=0` denotes full replication. At the same membership and index size, matrix execution (`exact`) improves throughput over vector execution (`rvv`) by 13.02% on SIFT1M and 13.87% on Deep1M for the blocks starting at 5760. Each operating point uses two processes.
+Follow [K3.md](docs/K3.md) for the compiler, patched Faiss baseline, public data sources and commands. The [K3 sources](k3) include the vector and matrix kernels, traversal, allocation and baseline implementations, plus historical experiment drivers. `scripts/run_k3.py` is the portable entry point for the supported live schedules. The original board programs also record the launch order, placement controls and counter protocols. The [paper map](docs/PAPER.md) distinguishes the original schedules from fresh replay commands.
 
-### Equal index size limit
+## Release contents
 
-For each query block, the single-precision Faiss index sets the byte limit for TileWalk. Each system independently selects the highest median QPS among its tested search widths meeting a common Recall@10 floor. The floor is 96% for SIFT1M and Deep1M and 95% for Turing2M. Each point uses seeds 17 and 29. The data include the refined Faiss width grid and the corresponding compact matrix and vector sweeps. The allocation study uses query start 7808 for its second SIFT1M and Deep1M blocks. This comparison uses 6784.
+The tag `pvldb-v20-20270101` pins the code and compact measurements. Run `python scripts/fetch.py all` for all nine data bundles (1.50 GB download, 3.39 GB extracted, decimal units). The downloader checks each archive against `SHA256SUMS` before extracting it. Manual downloads can be placed in `cache/` and verified with the same command. It replaces previously extracted files of the same name. Fresh timings go to `work/`.
 
-| Collection | First query | Faiss QPS | TileWalk QPS | Gain | Matrix vs. matched vector |
-|---|---:|---:|---:|---:|---:|
-| SIFT1M | 5760 | 1,668.7 | 1,954.0 | 17.1% | +0.45% |
-| SIFT1M | 6784 | 1,444.1 | 1,698.3 | 17.6% | +0.05% |
-| Deep1M | 5760 | 1,573.2 | 1,838.4 | 16.9% | -0.83% |
-| Deep1M | 6784 | 1,323.6 | 1,520.8 | 14.9% | +0.60% |
-| Turing2M | 9344 | 126.6 | 147.7 | 16.7% | +0.98% |
+| Bundle | Contents |
+|---|---|
+| `paper-runs` | Per-process outputs, calibration, final layouts, held-out sets, hardware and baseline diagnostics |
+| `controls` | Earlier online preparation, locality, width and graph sweeps, queue and counter controls |
+| `training-traces` | Slot masks, training prefixes, degree arrays, rankings and test traces |
+| `placement` | Placement plans and binary per-vertex statistics |
+| `replay-inputs` | Nine final width arrays, 24 exact-neighbor files and three training profiles |
+| `sift-graphs`, `deep-graphs` | Four frozen graph topologies each, with M = 8, 16, 24 and 32 |
+| `turing-graphs`, `gist-graphs` | Frozen M = 16 topologies for Turing2M and GIST1M |
 
-The Faiss comparison measures the complete implementations. TileWalk uses translated integer coordinates on SIFT1M (`shift`) and eight-bit codes plus four-bit residuals for reranking twenty candidates on Deep1M and Turing2M (`residual`). The last column compares the Integrated Matrix Extension (`ime`) with the RISC-V Vector Extension (`rvv`) at the matrix operating point, holding the encoding, replicated vertices and search width fixed.
+The upstream datasets remain available from their respective providers. Instructions specify the exact prefixes and zero padding. File locations in archived commands have been normalized. `measurements/` contains the paper tables and run summaries. `data/`, `results/` and `scripts/summarize.py` preserve the [earlier pilot](docs/PILOT.md).
 
-### Additional paired measurements
+## Dependencies and attribution
 
-[The supplemental data](data/supplement/) cover 1,020 process timings, 274 recorded trace checks, 225 hardware counter readings, placement decisions and query splits. `config_id` encodes the collection, graph connectivity parameter M and budget. The final field 2 through 6 denotes the multiple of B, 0 denotes full replication, and 32 denotes a separate fixed-width direct-search experiment. `block_id` is the first query ID. `pair_id` matches processes within that configuration and block. The script compares query order, answers, hits and seeds within each round.
-
-- `W` pads each neighborhood to a whole block. `S` keeps those vertices and removes padding. `Cplus` retains them and spends the released rows on additional neighborhoods. `C` independently selects compact neighborhoods by the training count of eligible neighbors. `V` uses the same placement as `C` with vector execution.
-- `frequency`, `degree`, `density` and `random42` through `random44` rank vertices by expansion frequency, degree, eligible count per byte and seeded random order, respectively. [Admission](data/supplement/admission.csv) reports calibration coverage as a fraction. [Checks](data/supplement/checks.csv) distinguishes calibration (`verify`) and test (`trace`) records, including repeated checks. Coverage is `served / eligible`.
-- `V0` is the single-copy vector path. `V32` and `M32` use fixed 32-row copies with vector and matrix execution. `G` and `L` compare global and co-located distance recovery fields in direct search. [Counters](data/supplement/counters.csv) report events per query from separate instrumented runs.
-
-Each comparison takes the median of per-round percentage changes. Five paired rounds extend to ten when a throughput or tail-latency difference changes sign in the group. Repetitions share the same queries. `wins` counts positive throughput changes and `tail_wins` counts positive latency reductions. Filter `results/paired.csv` to `block_id=4736`, `baseline=W` and `variant=Cplus` for the nine graphs at two budgets. The primary supplemental block starts at 3200. Query ranges and known historical overlaps appear in [splits.csv](data/supplement/splits.csv). Earlier exposure outside the recorded history is uncertain.
+See [Faiss](k3/LICENSE.faiss), [hnswlib](k3/LICENSE.hnswlib), [Knowhere](k3/src/ime-original/LICENSE.knowhere), [llama.cpp](k3/LICENSE.llama.cpp) and the [font notices](figures/fonts). The code retains upstream attributions. Third-party dataset terms apply at the source. The release tag identifies the submitted experimental snapshot. Use the issue tracker for reproduction questions and include the dataset, command, compiler version and failing check.

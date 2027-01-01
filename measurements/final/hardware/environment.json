@@ -1,0 +1,88 @@
+{
+  "start_utc": "2026-12-29T15:54:57.536028+00:00",
+  "model": "SpacemiT K3 Pico ITX",
+  "kernel": "6.18.3-generic",
+  "machine": "riscv64",
+  "controller_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "benchmark_cpu": 8,
+  "launcher": "/opt/tilewalk/build/ai_exec",
+  "online": "0-15",
+  "cpu8": {
+    "processor": "8",
+    "hart": "8",
+    "model name": "Spacemit(R) A100",
+    "isa": "rv64imafdcvh_zicbom_zicbop_zicboz_zicntr_zicond_zicsr_zifencei_zihintntl_zihintpause_zihpm_zimop_zaamo_zalrsc_zawrs_zfa_zfh_zfhmin_zca_zcb_zcd_zcmop_zba_zbb_zbc_zbs_zkt_zvbb_zvbc_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkb_zvkg_zvkned_zvknha_zvknhb_zvksed_zvksh_zvkt_smaia_smstateen_ssaia_sscofpmf_sstc_svinval_svnapot_svpbmt_sdtrig",
+    "mmu": "sv39",
+    "mvendorid": "0x710",
+    "marchid": "0x8000000041000002",
+    "mimpid": "0x10000000d5686200",
+    "hart isa": "rv64imafdcv_zicbom_zicbop_zicboz_zicntr_zicond_zicsr_zifencei_zihintntl_zihintpause_zihpm_zimop_zaamo_zalrsc_zawrs_zfa_zfh_zfhmin_zca_zcb_zcd_zcmop_zba_zbb_zbc_zbs_zkt_zvbb_zvbc_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkb_zvkg_zvkned_zvknha_zvknhb_zvksed_zvksh_zvkt_smaia_smstateen_ssaia_sscofpmf_sstc_svinval_svnapot_svpbmt_sdtrig"
+  },
+  "policy": {
+    "scaling_driver": "cpufreq-dt",
+    "scaling_governor": "userspace",
+    "related_cpus": "8 9 10 11 12 13 14 15",
+    "scaling_min_freq": "614400",
+    "scaling_max_freq": "2000000",
+    "cpuinfo_min_freq": "614400",
+    "cpuinfo_max_freq": "2000000"
+  },
+  "caches": {
+    "index0": {
+      "level": "1",
+      "type": "Instruction",
+      "size": "64K",
+      "ways_of_associativity": "4",
+      "coherency_line_size": "64",
+      "shared_cpu_list": "8"
+    },
+    "index1": {
+      "level": "1",
+      "type": "Data",
+      "size": "64K",
+      "ways_of_associativity": "4",
+      "coherency_line_size": "64",
+      "shared_cpu_list": "8"
+    },
+    "index2": {
+      "level": "2",
+      "type": "Unified",
+      "size": "1024K",
+      "ways_of_associativity": "16",
+      "coherency_line_size": "64",
+      "shared_cpu_list": "8-11"
+    }
+  },
+  "memory": [
+    "MemTotal:       32861720 kB",
+    "MemFree:         6616268 kB",
+    "MemAvailable:   31301296 kB"
+  ],
+  "page_bytes": 4096,
+  "compiler": "g++ (Bianbu 15.2.0-16ubuntu1bb5) 15.2.0",
+  "build": [
+    "g++",
+    "-O3",
+    "-std=c++20",
+    "-march=rv64gcv_zvfhmin",
+    "-mabi=lp64d",
+    "hw_profile.cpp",
+    "-o",
+    "hw_profile"
+  ],
+  "units": {
+    "stream": "FP64 RVV logical GB/s. Read or write 64 MiB, triad 192 MiB (a=b+3*c). Excludes write allocation and physical DRAM traffic. One warmup per kernel.",
+    "chase": "ns per dependent load including loop, translation and cache effects. One randomized 64-byte-node cycle, seed 20261229, one warmup pass, 2^20 loads.",
+    "frequency": "CPU8 scaling_cur_freq samples in kHz outside timing, -1 if unavailable.",
+    "time": "CLOCK_MONOTONIC_RAW wall time with a trailing RISC-V memory fence."
+  }
+}

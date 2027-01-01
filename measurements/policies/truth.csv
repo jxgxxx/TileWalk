@@ -1,0 +1,7 @@
+dataset,start,dim,source,sha256
+sift,3072,128,assets/sift-3072/truth.ids,1b93e6207d5b4b880fa0c15b595d4f1631cf369f9934786a2815bd473a6f75e3
+sift,4608,128,assets/sift-4608/truth.ids,70b87f522d21e8205ddfe4e31b407b7fe389c5efcca4ebc5e2278c798678e2d7
+deep,3072,96,assets/deep-3072/truth.ids,51c5a706590ffe58d209a2cf041e7c16dbc73303cfb14a031480cee8453f9eec
+deep,4608,96,assets/deep-4608/truth.ids,49da4e4f7656905816c8c433c90a0ab57ed18afe67a813373544b1f32f10b9e5
+turing,3072,128,assets/turing-3072/truth.ids,bf077474254e5211bb771df7a9c74713550603aca03da977f50cdeb3b2daa24f
+turing,4608,128,assets/turing-4608/truth.ids,79b5b78779c8e8a6fa6f7c8b3a43b3db86369872c0332bedb239a7a33cdb77b7

@@ -1,0 +1,9 @@
+graph,budget,block_id,repeat_in_process,baseline,variant,baseline_us,variant_us,qps_gain_pct,file
+deep-8,4,5760,0,round,same,1270.6373697916667,1275.1384557291667,-0.3529880161073251,/opt/tilewalk/ime-study-20261223/generalization/deep-8/budget4.csv
+deep-8,4,5760,1,round,same,1270.9055989583333,1275.8285598958332,-0.3858638293770422,/opt/tilewalk/ime-study-20261223/generalization/deep-8/budget4.csv
+deep-8,4,5760,2,round,same,1271.359484375,1275.9093958333333,-0.3566014540837825,/opt/tilewalk/ime-study-20261223/generalization/deep-8/budget4.csv
+deep-8,4,5760,3,round,same,1270.6576614583332,1275.6369375,-0.3903364582265145,/opt/tilewalk/ime-study-20261223/generalization/deep-8/budget4.csv
+sift-32,2,5760,0,rvv,exact,509.7139765625,511.37945052083336,-0.3256826132995938,/opt/tilewalk/ime-study-20261223/generalization/sift-32/budget2.csv
+sift-32,2,5760,1,rvv,exact,510.0723723958333,511.7024739583333,-0.3185643309265518,/opt/tilewalk/ime-study-20261223/generalization/sift-32/budget2.csv
+sift-32,2,5760,2,rvv,exact,509.69802604166665,511.27495833333336,-0.3084313569370223,/opt/tilewalk/ime-study-20261223/generalization/sift-32/budget2.csv
+sift-32,2,5760,3,rvv,exact,510.1344401041667,511.4530182291667,-0.2578102148199979,/opt/tilewalk/ime-study-20261223/generalization/sift-32/budget2.csv

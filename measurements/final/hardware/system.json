@@ -1,0 +1,122 @@
+{
+  "model": "SpacemiT K3 Pico ITX",
+  "mem_total": "MemTotal:       32861720 kB",
+  "memory_reg_hex": "000000010200000000000007fe000000",
+  "kernel": "6.18.3-generic",
+  "faiss": "545550f6a27031c2269881d97237fd6a5bef15df",
+  "compiler": "15.2.0",
+  "cpus": {
+    "0": {
+      "model": "Spacemit(R) X100",
+      "scaling_setspeed": "2200000",
+      "scaling_cur_freq": "2200000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2400000"
+    },
+    "1": {
+      "model": "Spacemit(R) X100",
+      "scaling_setspeed": "2200000",
+      "scaling_cur_freq": "2200000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2400000"
+    },
+    "2": {
+      "model": "Spacemit(R) X100",
+      "scaling_setspeed": "2200000",
+      "scaling_cur_freq": "2200000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2400000"
+    },
+    "3": {
+      "model": "Spacemit(R) X100",
+      "scaling_setspeed": "2200000",
+      "scaling_cur_freq": "2200000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2400000"
+    },
+    "4": {
+      "model": "Spacemit(R) X100",
+      "scaling_setspeed": "2200000",
+      "scaling_cur_freq": "2200000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2400000"
+    },
+    "5": {
+      "model": "Spacemit(R) X100",
+      "scaling_setspeed": "2200000",
+      "scaling_cur_freq": "2200000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2400000"
+    },
+    "6": {
+      "model": "Spacemit(R) X100",
+      "scaling_setspeed": "2200000",
+      "scaling_cur_freq": "2200000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2400000"
+    },
+    "7": {
+      "model": "Spacemit(R) X100",
+      "scaling_setspeed": "2200000",
+      "scaling_cur_freq": "2200000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2400000"
+    },
+    "8": {
+      "model": "Spacemit(R) A100",
+      "scaling_setspeed": "1800000",
+      "scaling_cur_freq": "1800000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2000000"
+    },
+    "9": {
+      "model": "Spacemit(R) A100",
+      "scaling_setspeed": "1800000",
+      "scaling_cur_freq": "1800000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2000000"
+    },
+    "10": {
+      "model": "Spacemit(R) A100",
+      "scaling_setspeed": "1800000",
+      "scaling_cur_freq": "1800000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2000000"
+    },
+    "11": {
+      "model": "Spacemit(R) A100",
+      "scaling_setspeed": "1800000",
+      "scaling_cur_freq": "1800000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2000000"
+    },
+    "12": {
+      "model": "Spacemit(R) A100",
+      "scaling_setspeed": "1800000",
+      "scaling_cur_freq": "1800000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2000000"
+    },
+    "13": {
+      "model": "Spacemit(R) A100",
+      "scaling_setspeed": "1800000",
+      "scaling_cur_freq": "1800000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2000000"
+    },
+    "14": {
+      "model": "Spacemit(R) A100",
+      "scaling_setspeed": "1800000",
+      "scaling_cur_freq": "1800000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2000000"
+    },
+    "15": {
+      "model": "Spacemit(R) A100",
+      "scaling_setspeed": "1800000",
+      "scaling_cur_freq": "1800000",
+      "scaling_governor": "userspace",
+      "cpuinfo_max_freq": "2000000"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+
+../../external/standard：     文件格式 elf64-littleriscv
+
+
+Disassembly of section .text:
+
+00000000001df70c <faiss::scalar_quantizer::DCTemplate<faiss::scalar_quantizer::QuantizerTemplate<faiss::scalar_quantizer::Codec8bit<(faiss::SIMDLevel)6>, (faiss::scalar_quantizer::QuantizerTemplateScaling)1, (faiss::SIMDLevel)6>, faiss::scalar_quantizer::SimilarityL2<(faiss::SIMDLevel)6>, (faiss::SIMDLevel)0>::query_to_code(unsigned char const*) const>:
+  1df70c:	7518                	ld	a4,40(a0)
+  1df70e:	cb51                	beqz	a4,1df7a2 <faiss::scalar_quantizer::DCTemplate<faiss::scalar_quantizer::QuantizerTemplate<faiss::scalar_quantizer::Codec8bit<(faiss::SIMDLevel)6>, (faiss::scalar_quantizer::QuantizerTemplateScaling)1, (faiss::SIMDLevel)6>, faiss::scalar_quantizer::SimilarityL2<(faiss::SIMDLevel)6>, (faiss::SIMDLevel)0>::query_to_code(unsigned char const*) const+0x96>
+  1df710:	00387797          	auipc	a5,0x387
+  1df714:	7247a707          	flw	fa4,1828(a5) # 566e34 <_IO_stdin_used+0x64>
+  1df718:	00387797          	auipc	a5,0x387
+  1df71c:	6f07a787          	flw	fa5,1776(a5) # 566e08 <_IO_stdin_used+0x38>
+  1df720:	01853883          	ld	a7,24(a0)
+  1df724:	03053803          	ld	a6,48(a0)
+  1df728:	7d10                	ld	a2,56(a0)
+  1df72a:	f0000553          	fmv.w.x	fa0,zero
+  1df72e:	c22022f3          	csrr	t0,vlenb
+  1df732:	00329313          	slli	t1,t0,0x3
+  1df736:	40610133          	sub	sp,sp,t1
+  1df73a:	0c1777d7          	vsetvli	a5,a4,e8,m2,ta,ma
+  1df73e:	0208e407          	vle32.v	v8,(a7)
+  1df742:	00279693          	slli	a3,a5,0x2
+  1df746:	8f1d                	sub	a4,a4,a5
+  1df748:	02058107          	vle8.v	v2,(a1)
+  1df74c:	98b6                	add	a7,a7,a3
+  1df74e:	95be                	add	a1,a1,a5
+  1df750:	02086c07          	vle32.v	v24,(a6)
+  1df754:	9836                	add	a6,a6,a3
+  1df756:	02066807          	vle32.v	v16,(a2)
+  1df75a:	9636                	add	a2,a2,a3
+  1df75c:	cd00f057          	vsetivli	zero,1,e32,m1,ta,ma
+  1df760:	420550d7          	vfmv.s.f	v1,fa0
+  1df764:	0d37f057          	vsetvli	zero,a5,e32,m8,ta,ma
+  1df768:	e2810427          	vs8r.v	v8,(sp)
+  1df76c:	4a222457          	vzext.vf4	v8,v2
+  1df770:	4a819457          	vfcvt.f.x.v	v8,v8
+  1df774:	02875457          	vfadd.vf	v8,v8,fa4
+  1df778:	8287d457          	vfdiv.vf	v8,v8,fa5
+  1df77c:	a3841857          	vfmadd.vv	v16,v8,v24
+  1df780:	e2816407          	vl8re32.v	v8,(sp)
+  1df784:	0a881857          	vfsub.vv	v16,v8,v16
+  1df788:	93081857          	vfmul.vv	v16,v16,v16
+  1df78c:	0f0090d7          	vfredosum.vs	v1,v16,v1
+  1df790:	42101557          	vfmv.f.s	fa0,v1
+  1df794:	f35d                	bnez	a4,1df73a <faiss::scalar_quantizer::DCTemplate<faiss::scalar_quantizer::QuantizerTemplate<faiss::scalar_quantizer::Codec8bit<(faiss::SIMDLevel)6>, (faiss::scalar_quantizer::QuantizerTemplateScaling)1, (faiss::SIMDLevel)6>, faiss::scalar_quantizer::SimilarityL2<(faiss::SIMDLevel)6>, (faiss::SIMDLevel)0>::query_to_code(unsigned char const*) const+0x2e>
+  1df796:	c22022f3          	csrr	t0,vlenb
+  1df79a:	00329313          	slli	t1,t0,0x3
+  1df79e:	911a                	add	sp,sp,t1
+  1df7a0:	8082                	ret
+  1df7a2:	f0000553          	fmv.w.x	fa0,zero
+  1df7a6:	8082                	ret
